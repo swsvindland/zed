@@ -800,6 +800,16 @@ impl GitRepository for SvnRepository {
         .boxed()
     }
 
+    // Failing here makes blame for non-UTF-8 buffers fall back to `blame`, which already
+    // diffs the Subversion base text against the buffer.
+    fn load_textconv_revision(&self, _revision: String) -> BoxFuture<'_, Result<Vec<u8>>> {
+        self.unsupported("Loading revisions through textconv")
+    }
+
+    fn has_filter_or_ident_attribute(&self, _path: RepoPath) -> BoxFuture<'_, Result<bool>> {
+        self.unsupported("Checking git attributes")
+    }
+
     fn merge_message(&self) -> BoxFuture<'_, Option<String>> {
         async { None }.boxed()
     }
